@@ -16,7 +16,7 @@ gradle-app.setting
 # Cache of project
 .gradletasknamecache
 
-# Eclipse Gradle plugin generated files
+# Eclipse Gradle plugin definitions files
 # Eclipse Core
 .project
 # JDT-specific (Eclipse Java Development Tools)

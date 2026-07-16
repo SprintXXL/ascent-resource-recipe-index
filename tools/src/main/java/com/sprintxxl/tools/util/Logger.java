@@ -1,4 +1,4 @@
-package com.sprintxxl.ascentresourcerecipeindex.util;
+package com.sprintxxl.tools.util;
 
 public final class Logger {
 
