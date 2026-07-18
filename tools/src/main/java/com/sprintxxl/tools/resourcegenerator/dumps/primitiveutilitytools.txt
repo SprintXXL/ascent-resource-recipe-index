@@ -1,8 +1,8 @@
-primitiveutilitytools:hammer
-primitiveutilitytools:mortar
-primitiveutilitytools:saw
-primitiveutilitytools:screwdriver
-primitiveutilitytools:knife
-primitiveutilitytools:file
-primitiveutilitytools:crowbar
-primitiveutilitytools:wrench
+ITEM|primitiveutilitytools:crowbar
+ITEM|primitiveutilitytools:file
+ITEM|primitiveutilitytools:hammer
+ITEM|primitiveutilitytools:knife
+ITEM|primitiveutilitytools:mortar
+ITEM|primitiveutilitytools:saw
+ITEM|primitiveutilitytools:screwdriver
+ITEM|primitiveutilitytools:wrench

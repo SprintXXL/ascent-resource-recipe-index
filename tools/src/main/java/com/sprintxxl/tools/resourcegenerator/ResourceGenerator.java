@@ -21,11 +21,11 @@ public class ResourceGenerator {
         clean(Path.of(OUTPUT_FOLDER));
         printInfo("Cleaning output folder...");
 
-        generateAllDumpFiles();
+        generateDefinitionFiles();
         printInfo("Generating definitions...");
     }
 
-    private static void generateAllDumpFiles() throws IOException {
+    private static void generateDefinitionFiles() throws IOException {
 
         StringBuilder ids = new StringBuilder();
         StringBuilder definitions = new StringBuilder();
@@ -33,7 +33,7 @@ public class ResourceGenerator {
 
         Path dumpsFolder = Paths.get(DUMPS_FOLDER);
 
-        Map<String, String> chosenResources = new HashMap<>();
+        Map<String, DumpedResource> chosenResources = new HashMap<>();
 
         for (Path dumpFile : Files.list(dumpsFolder).toList()) {
 
@@ -44,45 +44,62 @@ public class ResourceGenerator {
             collectResources(dumpFile, chosenResources);
         }
 
-        for (String registryName : chosenResources.values()) {
+        for (DumpedResource resource : chosenResources.values()) {
 
-            ids.append(buildIDLine(registryName)).append("\n");
-            definitions.append(buildDefinitionLine(registryName)).append("\n");
-            registers.append(buildRegisterLine(registryName)).append("\n");
+            String registryName = resource.registryName();
+            String path = getPath(registryName);
+
+            ids.append(buildIDLine(resource.registryName())).append("\n");
+
+            List<Mapping> mappings = getMetadataMappings(path);
+
+            if (mappings.isEmpty()) {
+
+                definitions.append(buildDefinitionLine(resource)).append("\n");
+                registers.append(buildRegisterLine(resource.registryName())).append("\n");
+                continue;
+            }
+
+            for (Mapping mapping : mappings) {
+
+                definitions.append(buildMetadataDefinitionLine(resource, mapping)).append("\n");
+                registers.append(buildRegisterConstantLine(mapping.constantName())).append("\n");
+            }
         }
 
-        String resourceIDsFile = buildResourceIDsFile(ids.toString());
-        String modResourcesFile = buildModResourcesFile(definitions.toString(), registers.toString());
+        String ascentResourceIDsFile = buildAscentResourceIDsFile(ids.toString());
+        String resourceCatalogFile = buildResourceCatalogFile(definitions.toString(), registers.toString());
 
         Files.createDirectories(Paths.get(OUTPUT_FOLDER));
 
         Files.write(
-                Paths.get(OUTPUT_FOLDER, "ResourceIDs.java"),
-                resourceIDsFile.getBytes()
+                Paths.get(OUTPUT_FOLDER, "AscentResourceIDs.java"),
+                ascentResourceIDsFile.getBytes()
         );
 
         Files.write(
-                Paths.get(OUTPUT_FOLDER, "ModResources.java"),
-                modResourcesFile.getBytes()
+                Paths.get(OUTPUT_FOLDER, "ResourceCatalog.java"),
+                resourceCatalogFile.getBytes()
         );
     }
 
-    private static String buildResourceIDsFile(String body) {
+    private static String buildAscentResourceIDsFile(String body) {
         return "package com.sprintxxl.ascentresourcerecipeindex.resources.definitions;\n\n" +
                 "import net.minecraft.util.ResourceLocation;\n\n" +
-                "public final class ResourceIDs {\n\n" +
-                "    private ResourceIDs() {}\n\n" +
+                "public final class AscentResourceIDs {\n\n" +
+                "    private AscentResourceIDs() {}\n\n" +
                 body +
                 "\n}";
     }
 
-    private static String buildModResourcesFile(String definitions, String registers) {
+    private static String buildResourceCatalogFile(String definitions, String registers) {
         return "package com.sprintxxl.ascentresourcerecipeindex.resources.definitions;\n\n" +
-                "import com.sprintxxl.ascentresourcerecipeindex.resources.Resource;\n\n" +
+                "import com.sprintxxl.ascentresourcerecipeindex.resources.AscentResource;\n" +
+                "import com.sprintxxl.ascentresourcerecipeindex.resources.shared.ResourceKind;\n\n" +
                 "import static com.sprintxxl.ascentresourcerecipeindex.resources.registry.ResourceRegistry.register;\n\n" +
-                "public final class ModResources {\n\n" +
-                "    private ModResources() {}\n\n" +
-                "    public static void initResourceDefinitions() {\n\n" +
+                "public final class ResourceCatalog {\n\n" +
+                "    private ResourceCatalog() {}\n\n" +
+                "    public static void initResourceCatalog() {\n\n" +
                 registers +
                 "    }\n\n" +
                 definitions +
@@ -99,13 +116,34 @@ public class ResourceGenerator {
                 "new ResourceLocation(\"" + modid + "\", \"" + path + "\");";
     }
 
-    private static String buildDefinitionLine(String registryName) {
+    private static String buildDefinitionLine(DumpedResource resource) {
+
+        String registryName = resource.registryName();
+        String kind = resource.kind();
 
         List<String> lines = new ArrayList<>();
 
-        lines.add("    public static final Resource " + getConstantName(registryName) + " =");
-        lines.add("            new Resource(");
-        lines.add("                    ResourceIDs." + getConstantName(registryName));
+        lines.add("    public static final AscentResource " + getConstantName(registryName) + " =");
+        lines.add("            new AscentResource(");
+        lines.add("                    AscentResourceIDs." + getConstantName(registryName) + ",");
+        lines.add("                    ResourceKind." + kind);
+        lines.add("            );");
+
+        return String.join("\n", lines);
+    }
+
+    private static String buildMetadataDefinitionLine(DumpedResource resource, Mapping mapping) {
+
+        String registryName = resource.registryName();
+        String kind = resource.kind();
+
+        List<String> lines = new ArrayList<>();
+
+        lines.add("    public static final AscentResource " + mapping.constantName() + " =");
+        lines.add("            new AscentResource(");
+        lines.add("                    AscentResourceIDs." + getConstantName(registryName) + ",");
+        lines.add("                    ResourceKind." + kind + ",");
+        lines.add("                    " + mapping.meta());
         lines.add("            );");
 
         return String.join("\n", lines);
@@ -114,6 +152,13 @@ public class ResourceGenerator {
     private static String buildRegisterLine(String registryName) {
 
         String line = "        register(" + getConstantName(registryName) + ");";
+
+        return line;
+    }
+
+    private static String buildRegisterConstantLine(String constantName) {
+
+        String line = "        register(" + constantName + ");";
 
         return line;
     }
@@ -129,18 +174,27 @@ public class ResourceGenerator {
         return path[1].toUpperCase();
     }
 
-    private static void collectResources(Path dumpFile, Map<String, String> chosenResources) throws IOException {
+    private static void collectResources(Path dumpFile, Map<String, DumpedResource> chosenResources) throws IOException {
 
-        List<String> registryNames = Files.readAllLines(dumpFile);
+        List<String> dumpLines = Files.readAllLines(dumpFile);
 
-        for (String registryName : registryNames) {
+        for (String dumpLine : dumpLines) {
 
-            if (registryName.trim().isEmpty()) {
+            if (dumpLine.trim().isEmpty()) {
                 continue;
             }
 
+            String[] parts = dumpLine.split("\\|", 2);
+
+            if (parts.length != 2) {
+                throw new IllegalArgumentException("Invalid resource dump line: " + dumpLine);
+            }
+
+            String kind = parts[0];
+            String registryName = parts[1];
+
             String path = getPath(registryName);
-            String existing = chosenResources.get(path);
+            DumpedResource existing = chosenResources.get(path);
             String modid = getModid(registryName);
 
             if (modid.equals("minecraft")
@@ -148,8 +202,10 @@ public class ResourceGenerator {
                 continue;
             }
 
-            if (existing == null || hasHigherPriority(registryName, existing)) {
-                chosenResources.put(path, registryName);
+            DumpedResource candidate = new DumpedResource(registryName, kind);
+
+            if (existing == null || hasHigherPriority(candidate.registryName(), existing.registryName())) {
+                chosenResources.put(path, candidate);
             }
         }
     }
@@ -217,5 +273,12 @@ public class ResourceGenerator {
         } catch (IOException e) {
             throw new RuntimeException("Failed to delete path: " + path, e);
         }
+    }
+
+    private static List<Mapping> getMetadataMappings(String registryPath) {
+
+        return VanillaMetadataMappings.MAPPINGS.stream()
+                .filter(mapping -> mapping.registryPath().equals(registryPath))
+                .toList();
     }
 }

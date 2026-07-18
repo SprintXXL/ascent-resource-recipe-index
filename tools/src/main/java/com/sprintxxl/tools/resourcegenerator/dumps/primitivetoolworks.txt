@@ -1,0 +1,13 @@
+BLOCK|primitivetoolworks:part_builder
+BLOCK|primitivetoolworks:stencil_table
+BLOCK|primitivetoolworks:tool_forge
+BLOCK|primitivetoolworks:tool_station
+ITEM|primitivetoolworks:blank_pattern
+ITEM|primitivetoolworks:modular_axe
+ITEM|primitivetoolworks:modular_hammer
+ITEM|primitivetoolworks:modular_hoe
+ITEM|primitivetoolworks:modular_pickaxe
+ITEM|primitivetoolworks:modular_shovel
+ITEM|primitivetoolworks:modular_sword
+ITEM|primitivetoolworks:part
+ITEM|primitivetoolworks:patterns

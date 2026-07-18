@@ -1,39 +1,40 @@
 package com.sprintxxl.ascentresourcerecipeindex.resources.registry;
 
-import com.sprintxxl.ascentresourcerecipeindex.resources.Resource;
-import net.minecraft.util.ResourceLocation;
+import com.sprintxxl.ascentresourcerecipeindex.resources.AscentResource;
 
 import java.util.*;
 
-import static com.sprintxxl.ascentresourcerecipeindex.resources.definitions.ModResources.initResourceDefinitions;
+import static com.sprintxxl.ascentresourcerecipeindex.resources.definitions.ResourceCatalog.initResourceCatalog;
 
 public final class ResourceRegistry {
 
     private ResourceRegistry() {}
 
-    private static final Map<ResourceLocation, Resource> RESOURCES = new LinkedHashMap<>();
+    private static final Map<ResourceKey, AscentResource> RESOURCES = new LinkedHashMap<>();
 
-    public static void register(Resource resource) {
+    public static void register(AscentResource resource) {
 
         Objects.requireNonNull(resource, "resource cannot be null");
 
-        if (RESOURCES.containsKey(resource.getID())) {
-            throw new IllegalArgumentException("Resource is already registered: " + resource.getID());
+        ResourceKey key = resource.getKey();
+
+        if (RESOURCES.containsKey(key)) {
+            throw new IllegalArgumentException("AscentResource is already registered: " + resource.getID());
         }
 
-        RESOURCES.put(resource.getID(), resource);
+        RESOURCES.put(key, resource);
     }
 
-    public static List<Resource> getAllResources() {
+    public static List<AscentResource> getAllResources() {
         return new ArrayList<>(RESOURCES.values());
     }
 
-    public static Resource getResource(ResourceLocation id) {
-        return RESOURCES.get(id);
+    public static AscentResource getResource(ResourceKey key) {
+        return RESOURCES.get(key);
     }
 
     public static void initResourceRegistry() {
 
-        initResourceDefinitions();
+        initResourceCatalog();
     }
 }
