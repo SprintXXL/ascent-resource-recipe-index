@@ -85,7 +85,7 @@ public class ResourceGenerator {
 
     private static String buildAscentResourceIDsFile(String body) {
         return "package com.sprintxxl.ascentresourcerecipeindex.resources.definitions;\n\n" +
-                "import net.minecraft.util.ResourceLocation;\n\n" +
+                "import com.sprintxxl.ascenthub.global.ResourceReference;\n\n" +
                 "public final class AscentResourceIDs {\n\n" +
                 "    private AscentResourceIDs() {}\n\n" +
                 body +
@@ -112,8 +112,8 @@ public class ResourceGenerator {
         String modid = getModid(registryName);
         String path = getPath(registryName);
 
-        return "    public static final ResourceLocation " + getConstantName(registryName) + " = " +
-                "new ResourceLocation(\"" + modid + "\", \"" + path + "\");";
+        return "    public static final ResourceReference " + getConstantName(registryName) + " = " +
+                "new ResourceReference(\"" + modid + "\", \"" + path + "\");";
     }
 
     private static String buildDefinitionLine(DumpedResource resource) {

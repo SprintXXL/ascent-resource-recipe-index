@@ -1,8 +1,8 @@
 package com.sprintxxl.ascentresourcerecipeindex.resources.registry;
 
-import net.minecraft.util.ResourceLocation;
+import com.sprintxxl.ascenthub.global.ResourceReference;
 
 public record ResourceKey(
-        ResourceLocation id,
+        ResourceReference id,
         int meta
 ) {}

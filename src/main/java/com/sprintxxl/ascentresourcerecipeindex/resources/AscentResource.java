@@ -1,5 +1,6 @@
 package com.sprintxxl.ascentresourcerecipeindex.resources;
 
+import com.sprintxxl.ascenthub.global.ResourceReference;
 import com.sprintxxl.ascentresourcerecipeindex.resources.registry.ResourceKey;
 import com.sprintxxl.ascentresourcerecipeindex.resources.shared.ResourceKind;
 import net.minecraft.block.Block;
@@ -12,19 +13,19 @@ public final class AscentResource {
 
     public static final int ANY_META = -1;
 
-    private final ResourceLocation id;
+    private final ResourceReference id;
     private final ResourceKind kind;
     private final int meta;
 
     public AscentResource(
-            ResourceLocation id,
+            ResourceReference id,
             ResourceKind kind
     ) {
         this(id, kind, ANY_META);
     }
 
     public AscentResource(
-            ResourceLocation id,
+            ResourceReference id,
             ResourceKind kind,
             int meta
     ) {
@@ -37,7 +38,7 @@ public final class AscentResource {
         return new ResourceKey(id, meta);
     }
 
-    public ResourceLocation getID() {
+    public ResourceReference getID() {
         return id;
     }
 
@@ -61,7 +62,7 @@ public final class AscentResource {
             );
         }
 
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id.modid(), id.path()));
 
         if (item == null) {
             throw new IllegalStateException(
@@ -80,7 +81,7 @@ public final class AscentResource {
             );
         }
 
-        Block block = ForgeRegistries.BLOCKS.getValue(id);
+        Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id.modid(), id.path()));
 
         if (block == null) {
             throw new IllegalStateException(
