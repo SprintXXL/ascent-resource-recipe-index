@@ -1,0 +1,9 @@
+{
+  "id": "ascentresourcerecipeindex",
+  "displayName": "Ascent Resource & Recipe Index",
+  "projectType": "MOD",
+  "dependencies": [
+    "ascentcore:main",
+    "ascentframeworks:minecraft"
+  ]
+}

@@ -1,6 +1,6 @@
 package com.sprintxxl.ascentresourcerecipeindex.util;
 
-import com.sprintxxl.ascentresourcerecipeindex.resources.shared.ResourceKind;
+import com.sprintxxl.ascentframeworks.resource.ResourceKind;
 import net.minecraft.block.Block;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;

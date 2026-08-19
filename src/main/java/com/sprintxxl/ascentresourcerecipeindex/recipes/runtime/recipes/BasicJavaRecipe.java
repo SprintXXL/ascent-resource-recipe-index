@@ -1,14 +1,14 @@
-package com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.recipe;
+package com.sprintxxl.ascentresourcerecipeindex.recipes.runtime.recipes;
 
-import com.sprintxxl.ascentresourcerecipeindex.recipes.api.RecipeResourceMatcher;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.api.RecipeResourceResolver;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.reciperesource.RecipeResource;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.reciperesource.RemainingBehavior;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.CraftingRecipe;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.data.BasicRecipeData;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.shape.CraftingRecipeShape;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.shape.ShapedRecipe;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.shape.ShapelessRecipe;
+import com.sprintxxl.ascentframeworks.recipe.entry.RecipeEntry;
+import com.sprintxxl.ascentframeworks.recipe.entry.RecipeEntryMatcher;
+import com.sprintxxl.ascentframeworks.recipe.entry.RecipeEntryResolver;
+import com.sprintxxl.ascentframeworks.recipe.entry.RemainingBehavior;
+import com.sprintxxl.ascentframeworks.recipe.types.crafting.CraftingRecipe;
+import com.sprintxxl.ascentframeworks.recipe.types.crafting.data.BasicRecipeData;
+import com.sprintxxl.ascentframeworks.recipe.types.crafting.shape.CraftingRecipeShape;
+import com.sprintxxl.ascentframeworks.recipe.types.crafting.shape.ShapedRecipe;
+import com.sprintxxl.ascentframeworks.recipe.types.crafting.shape.ShapelessRecipe;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
@@ -71,7 +71,7 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
 
     @Override
     public ItemStack getCraftingResult(InventoryCrafting inv) {
-        return RecipeResourceResolver.createStack(data.getOutput());
+        return RecipeEntryResolver.createStack(data.getOutput());
     }
 
     @Override
@@ -81,7 +81,7 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
 
     @Override
     public ItemStack getRecipeOutput() {
-        return RecipeResourceResolver.createStack(data.getOutput());
+        return RecipeEntryResolver.createStack(data.getOutput());
     }
 
     private void applyShapelessRemainingItems(InventoryCrafting inv, NonNullList<ItemStack> remaining) {
@@ -94,13 +94,13 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
                 continue;
             }
 
-            RecipeResource recipeResource = findMatchingRecipeResource(stack);
+            RecipeEntry entry = findMatchingRecipeResource(stack);
 
             applyRemainingBehavior(
                     remaining,
                     i,
                     stack,
-                    recipeResource
+                    entry
             );
         }
     }
@@ -128,7 +128,7 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
                 int patternX = x - offsetX;
                 int patternY = y - offsetY;
 
-                RecipeResource recipeResource = getExpectedRecipeResourceAt(shape, patternX, patternY);
+                RecipeEntry entry = getExpectedRecipeResourceAt(shape, patternX, patternY);
 
                 int slot = x + y * 3;
 
@@ -136,19 +136,19 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
                         remaining,
                         slot,
                         stack,
-                        recipeResource
+                        entry
                 );
             }
         }
     }
 
-    private void applyRemainingBehavior(NonNullList<ItemStack> remaining, int slot, ItemStack stack, RecipeResource recipeResource) {
+    private void applyRemainingBehavior(NonNullList<ItemStack> remaining, int slot, ItemStack stack, RecipeEntry entry) {
 
-        if (recipeResource == null) {
+        if (entry == null) {
             return;
         }
 
-        if (recipeResource.getRemainingBehavior() == RemainingBehavior.DAMAGE) {
+        if (entry.getRemainingBehavior() == RemainingBehavior.DAMAGE) {
 
             ItemStack damaged = stack.copy();
             damaged.setCount(1);
@@ -162,7 +162,7 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
 
     private boolean matchesShapeless(InventoryCrafting inv, ShapelessRecipe shape) {
 
-        List<RecipeResource> remainingRecipeResources = new ArrayList<>(shape.getIngredients());
+        List<RecipeEntry> remainingRecipeEntries = new ArrayList<>(shape.getIngredients());
 
         for (int i = 0; i < inv.getSizeInventory(); i++) {
 
@@ -174,12 +174,12 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
 
             boolean foundMatch = false;
 
-            for (int j = 0; j < remainingRecipeResources.size(); j++) {
+            for (int j = 0; j < remainingRecipeEntries.size(); j++) {
 
-                RecipeResource expected = remainingRecipeResources.get(j);
+                RecipeEntry expected = remainingRecipeEntries.get(j);
 
-                if (RecipeResourceMatcher.matches(expected, stack)) {
-                    remainingRecipeResources.remove(j);
+                if (RecipeEntryMatcher.matches(expected, stack)) {
+                    remainingRecipeEntries.remove(j);
                     foundMatch = true;
                     break;
                 }
@@ -190,7 +190,7 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
             }
         }
 
-        return remainingRecipeResources.isEmpty();
+        return remainingRecipeEntries.isEmpty();
     }
 
     private boolean matchesShaped(InventoryCrafting inv, ShapedRecipe shape) {
@@ -217,9 +217,9 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
                 int patternX = x - offsetX;
                 int patternY = y - offsetY;
 
-                RecipeResource expected = getExpectedRecipeResourceAt(shape, patternX, patternY);
+                RecipeEntry expected = getExpectedRecipeResourceAt(shape, patternX, patternY);
 
-                if (!RecipeResourceMatcher.matches(expected, stack)) {
+                if (!RecipeEntryMatcher.matches(expected, stack)) {
                     return false;
                 }
             }
@@ -246,7 +246,7 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
         return width;
     }
 
-    private RecipeResource findMatchingRecipeResource(ItemStack stack) {
+    private RecipeEntry findMatchingRecipeResource(ItemStack stack) {
 
         CraftingRecipeShape shape = data.getShape();
 
@@ -256,17 +256,17 @@ public class BasicJavaRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
 
         ShapelessRecipe shapelessRecipe = (ShapelessRecipe) shape;
 
-        for (RecipeResource recipeResource : shapelessRecipe.getIngredients()) {
+        for (RecipeEntry entry : shapelessRecipe.getIngredients()) {
 
-            if (RecipeResourceMatcher.matches(recipeResource, stack)) {
-                return recipeResource;
+            if (RecipeEntryMatcher.matches(entry, stack)) {
+                return entry;
             }
         }
 
         return null;
     }
 
-    private RecipeResource getExpectedRecipeResourceAt(ShapedRecipe shape, int x, int y) {
+    private RecipeEntry getExpectedRecipeResourceAt(ShapedRecipe shape, int x, int y) {
 
         String[] pattern = shape.getPattern();
 

@@ -6,7 +6,6 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
 import static com.SprintXXL.ascentresourcerecipeindex.Reference.*;
-import static com.sprintxxl.ascentresourcerecipeindex.resources.registry.ResourceRegistry.initResourceRegistry;
 
 @Mod(modid = MODID, name = NAME, version = VERSION)
 public class ARRI {
@@ -21,7 +20,5 @@ public class ARRI {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-
-        initResourceRegistry();
     }
 }

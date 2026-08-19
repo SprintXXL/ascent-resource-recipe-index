@@ -1,6 +1,6 @@
 package com.sprintxxl.ascentresourcerecipeindex.recipes.registry;
 
-import com.sprintxxl.ascentresourcerecipeindex.recipes.AscentRecipe;
+import com.sprintxxl.ascentframeworks.recipe.AscentRecipe;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.*;

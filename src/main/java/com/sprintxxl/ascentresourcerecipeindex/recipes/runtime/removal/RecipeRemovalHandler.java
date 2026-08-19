@@ -6,8 +6,8 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.registries.IForgeRegistry;
 
 import static com.SprintXXL.ascentresourcerecipeindex.Reference.MODID;
-import static com.sprintxxl.ascenthub.global.Logging.printInfo;
-import static com.sprintxxl.ascenthub.global.Logging.printWarn;
+import static com.sprintxxl.ascentcore.helpers.Logging.printInfo;
+import static com.sprintxxl.ascentcore.helpers.Logging.printWarn;
 
 public final class RecipeRemovalHandler {
 
@@ -20,7 +20,7 @@ public final class RecipeRemovalHandler {
         IRecipe recipe = registry.getValue(id);
 
         if (recipe == null) {
-            printWarn(MODID, "[Primitive Recipes] Could not find recipe to remove: {}" + id);
+            printWarn(MODID, "Could not find recipe to remove: {}" + id);
             return;
         }
 

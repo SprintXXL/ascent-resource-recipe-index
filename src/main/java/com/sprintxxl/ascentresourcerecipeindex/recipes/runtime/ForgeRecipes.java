@@ -1,10 +1,10 @@
 package com.sprintxxl.ascentresourcerecipeindex.recipes.runtime;
 
+import com.sprintxxl.ascentframeworks.recipe.types.crafting.CraftingRecipe;
+import com.sprintxxl.ascentframeworks.recipe.types.custom.CustomRecipe;
 import com.sprintxxl.ascentresourcerecipeindex.recipes.registry.AscentRecipeRegistry;
 import com.sprintxxl.ascentresourcerecipeindex.recipes.runtime.removal.RecipeRemovalHandler;
 import com.sprintxxl.ascentresourcerecipeindex.recipes.runtime.removal.RecipeRemovalRegistry;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.CraftingRecipe;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.custom.CustomRecipe;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.event.RegistryEvent;

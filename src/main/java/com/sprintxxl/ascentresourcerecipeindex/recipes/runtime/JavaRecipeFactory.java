@@ -1,8 +1,8 @@
 package com.sprintxxl.ascentresourcerecipeindex.recipes.runtime;
 
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.CraftingRecipe;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.crafting.recipe.BasicJavaRecipe;
-import com.sprintxxl.ascentresourcerecipeindex.recipes.types.custom.CustomRecipe;
+import com.sprintxxl.ascentframeworks.recipe.types.crafting.CraftingRecipe;
+import com.sprintxxl.ascentframeworks.recipe.types.custom.CustomRecipe;
+import com.sprintxxl.ascentresourcerecipeindex.recipes.runtime.recipes.BasicJavaRecipe;
 import net.minecraft.item.crafting.IRecipe;
 
 public final class JavaRecipeFactory {
